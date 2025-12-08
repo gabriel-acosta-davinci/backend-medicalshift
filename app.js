@@ -1,21 +1,31 @@
 const express = require('express');
+require('dotenv').config();
+const db = require('./config/firebase');
 
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3000;
 
-//Middleware de Express que se encarga de analizar los cuerpos de las peticiones con formato JSON.
 app.use(express.json());
 
-//Iniciamos el servidor.
+// Ruta de prueba para leer usuarios
+app.get('/test-firestore', async (req, res) => {
+    try {
+        const snapshot = await db.collection('users').get();
+        const users = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        res.json(users);
+    } catch (error) {
+        console.error(error);
+        res.status(500).send('Error conectando a Firestore');
+    }
+});
+
 app.listen(port, () => {
     console.log(`Servidor iniciado en: http://localhost:${port}`);
 });
 
-//Página inicial: http://localhost:8888
+const userRoutes = require('./routes/userRoutes');
+app.use('/users', userRoutes);
+
 app.get('/', (req, res) => {
-    res.send('Hola mundo!');
-});
-//Página de prueba: http://localhost:8888/test
-app.get('/test', (req, res) => {
-    res.send('Soy una página de test');
+    res.send('Servidor funcionando correctamente 🚀');
 });
