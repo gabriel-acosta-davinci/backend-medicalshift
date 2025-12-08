@@ -13,6 +13,8 @@ app.use(express.urlencoded({ extended: true }));
 const userRoutes = require('./routes/userRoutes');
 const authRoutes = require('./routes/authRoutes');
 const storageRoutes = require('./routes/storageRoutes');
+const gestionRoutes = require('./routes/gestionRoutes');
+const facturaRoutes = require('./routes/facturaRoutes');
 
 // Rutas
 app.get('/', (req, res) => {
@@ -27,6 +29,12 @@ app.use('/users', userRoutes);
 
 // Rutas de storage
 app.use('/storage', storageRoutes);
+
+// Rutas de gestiones
+app.use('/gestiones', gestionRoutes);
+
+// Rutas de facturas
+app.use('/facturas', facturaRoutes);
 
 // Ruta de prueba para leer usuarios (puedes eliminarla en producción)
 app.get('/test-firestore', async (req, res) => {
