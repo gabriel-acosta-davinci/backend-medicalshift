@@ -1,4 +1,4 @@
-const db = require('../config/firebase');
+const { db } = require('../config/firebase');
 
 // Obtener todos los usuarios
 exports.getAllUsers = async (req, res) => {

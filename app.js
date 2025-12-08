@@ -1,13 +1,34 @@
 const express = require('express');
 require('dotenv').config();
-const db = require('./config/firebase');
+const { db } = require('./config/firebase');
 
 const app = express();
 const port = process.env.PORT || 3000;
 
+// Middlewares
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-// Ruta de prueba para leer usuarios
+// Importar rutas
+const userRoutes = require('./routes/userRoutes');
+const authRoutes = require('./routes/authRoutes');
+const storageRoutes = require('./routes/storageRoutes');
+
+// Rutas
+app.get('/', (req, res) => {
+    res.send('Servidor funcionando correctamente 🚀');
+});
+
+// Rutas de autenticación
+app.use('/auth', authRoutes);
+
+// Rutas de usuarios
+app.use('/users', userRoutes);
+
+// Rutas de storage
+app.use('/storage', storageRoutes);
+
+// Ruta de prueba para leer usuarios (puedes eliminarla en producción)
 app.get('/test-firestore', async (req, res) => {
     try {
         const snapshot = await db.collection('users').get();
@@ -19,13 +40,15 @@ app.get('/test-firestore', async (req, res) => {
     }
 });
 
-app.listen(port, () => {
-    console.log(`Servidor iniciado en: http://localhost:${port}`);
+// Manejo de errores
+app.use((err, req, res, next) => {
+    console.error(err.stack);
+    res.status(500).json({ 
+        error: 'Error interno del servidor',
+        message: err.message 
+    });
 });
 
-const userRoutes = require('./routes/userRoutes');
-app.use('/users', userRoutes);
-
-app.get('/', (req, res) => {
-    res.send('Servidor funcionando correctamente 🚀');
+app.listen(port, () => {
+    console.log(`Servidor iniciado en: http://localhost:${port}`);
 });
