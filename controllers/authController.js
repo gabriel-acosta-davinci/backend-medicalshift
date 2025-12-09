@@ -140,18 +140,37 @@ exports.getCurrentUser = async (req, res) => {
     try {
         // req.user se establece en el middleware verifyToken
         const { db } = require('../config/firebase');
-        const userDoc = await db.collection('users').doc(req.user.uid).get();
         
-        if (!userDoc.exists) {
-            return res.status(404).json({ 
-                error: 'Usuario no encontrado en Firestore' 
-            });
+        let userDoc;
+        
+        // Si el token es personalizado y tenemos documentNumber, buscar por documentNumber
+        if (req.user.tokenType === 'custom' && req.user.documentNumber) {
+            const snapshot = await db.collection('users')
+                .where('documentNumber', '==', req.user.documentNumber)
+                .limit(1)
+                .get();
+            
+            if (snapshot.empty) {
+                return res.status(404).json({ 
+                    error: 'Usuario no encontrado en Firestore' 
+                });
+            }
+            userDoc = snapshot.docs[0];
+        } else {
+            // Intentar obtener por uid (ID del documento)
+            userDoc = await db.collection('users').doc(req.user.uid).get();
+            
+            if (!userDoc.exists) {
+                return res.status(404).json({ 
+                    error: 'Usuario no encontrado en Firestore' 
+                });
+            }
         }
 
         res.json({
-            uid: req.user.uid,
-            email: req.user.email,
-            emailVerified: req.user.emailVerified,
+            uid: userDoc.id,
+            email: req.user.email || userDoc.data().email,
+            emailVerified: req.user.emailVerified || false,
             ...userDoc.data()
         });
     } catch (error) {

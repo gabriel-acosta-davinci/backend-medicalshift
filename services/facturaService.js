@@ -24,3 +24,6 @@ exports.listFacturas = async ({ userId, estado, limit = 50 }) => {
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 };
 
+
+
+

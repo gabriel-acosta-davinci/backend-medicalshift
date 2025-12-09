@@ -70,3 +70,6 @@ node scripts/addPasswordsToUsers.js
 - ⚠️ Asegúrate de tener las credenciales de Firebase configuradas en `.env`
 - ⚠️ Este script es para desarrollo/testing. En producción, usa Firebase Authentication
 
+
+
+

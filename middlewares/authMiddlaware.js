@@ -37,10 +37,25 @@ exports.verifyToken = async (req, res, next) => {
             try {
                 const decodedToken = await authService.verifyCustomToken(token);
                 
-                // Obtener datos del usuario desde Firestore
-                const userDoc = await db.collection('users').doc(decodedToken.uid).get();
+                // Intentar obtener usuario por ID del documento primero
+                let userDoc = await db.collection('users').doc(decodedToken.uid).get();
+                
+                // Si no existe, buscar por documentNumber
+                if (!userDoc.exists && decodedToken.documentNumber) {
+                    const snapshot = await db.collection('users')
+                        .where('documentNumber', '==', decodedToken.documentNumber)
+                        .limit(1)
+                        .get();
+                    
+                    if (!snapshot.empty) {
+                        userDoc = snapshot.docs[0];
+                    }
+                }
                 
                 if (!userDoc.exists) {
+                    console.error('Usuario no encontrado en Firestore para token custom');
+                    console.error('decodedToken.uid:', decodedToken.uid);
+                    console.error('decodedToken.documentNumber:', decodedToken.documentNumber);
                     return res.status(401).json({ 
                         error: 'Usuario no encontrado' 
                     });
@@ -50,11 +65,17 @@ exports.verifyToken = async (req, res, next) => {
                 
                 // Agregar información del usuario al request
                 req.user = {
-                    uid: decodedToken.uid,
+                    uid: userDoc.id, // Usar el ID real del documento encontrado
                     email: decodedToken.email || userData.email,
                     documentNumber: decodedToken.documentNumber || userData.documentNumber,
                     tokenType: 'custom'
                 };
+
+                console.log('Usuario autenticado (custom token):', {
+                    uid: req.user.uid,
+                    documentNumber: req.user.documentNumber,
+                    email: req.user.email
+                });
 
                 next();
             } catch (jwtError) {

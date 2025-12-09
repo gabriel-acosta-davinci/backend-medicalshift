@@ -13,7 +13,13 @@ const firebaseConfig = {
 
 // Agregar storageBucket solo si está configurado
 if (process.env.FIREBASE_STORAGE_BUCKET) {
-    firebaseConfig.storageBucket = process.env.FIREBASE_STORAGE_BUCKET;
+    // Remover el prefijo gs:// si está presente (Firebase Admin lo maneja internamente)
+    let bucketName = process.env.FIREBASE_STORAGE_BUCKET;
+    if (bucketName.startsWith('gs://')) {
+        bucketName = bucketName.replace('gs://', '');
+    }
+    firebaseConfig.storageBucket = bucketName;
+    console.log(`✅ Storage bucket configurado: ${bucketName}`);
 }
 
 // Inicializar Firebase Admin SDK
@@ -33,9 +39,21 @@ if (process.env.FIREBASE_STORAGE_BUCKET) {
     try {
         storage = admin.storage();
         bucket = storage.bucket();
+        
+        // Verificar que el bucket sea accesible
+        bucket.getMetadata()
+            .then(([metadata]) => {
+                console.log(`✅ Storage bucket verificado: ${metadata.name}`);
+                console.log(`   Ubicación: ${metadata.location || 'No especificada'}`);
+            })
+            .catch((error) => {
+                console.warn('⚠️  No se pudo verificar el bucket de Storage:', error.message);
+            });
     } catch (error) {
         console.warn('⚠️  Storage no disponible:', error.message);
     }
+} else {
+    console.warn('⚠️  FIREBASE_STORAGE_BUCKET no está configurado en .env');
 }
 
 module.exports = {

@@ -16,12 +16,12 @@ const bcrypt = require('bcrypt');
 const USERS_TO_UPDATE = [
     {
         identifier: '35123456', // documentNumber del usuario
-        password: 'Password123#', // Contraseña que quieres asignar
+        password: 'Password123!', // Contraseña que quieres asignar
         identifierType: 'documentNumber' // 'documentNumber' o 'email'
     },
     {
         identifier: '40987654', // documentNumber del usuario
-        password: 'Password456#', // Contraseña que quieres asignar
+        password: 'Password456!', // Contraseña que quieres asignar
         identifierType: 'documentNumber' // 'documentNumber' o 'email'
     },
     // Ejemplo para agregar más usuarios:
